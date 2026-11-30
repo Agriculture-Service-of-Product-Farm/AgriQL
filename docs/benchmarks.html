@@ -1,0 +1,78 @@
+---
+layout: docs
+title: AgriQL benchmarks on emulated boards
+description: Measured cost of recording and reading soil readings with the AgriQL field-device logger on emulated Cortex-M0, Cortex-M3, Cortex-M4, and RISC-V boards. Emulator results, not hardware.
+crumb: Benchmarks
+---
+<h1>Benchmarks on emulated boards</h1>
+<p>A field device records readings into the chip's own flash memory. The logger that does this is measured here on four emulated boards, from a small Cortex-M0 to a RISC-V chip of the ESP32-C3 class. The figures are what the emulator counted. They are not estimates.</p>
+<div class="note"><p>These results come from the development build after 3.10.1. The field-device logger is not part of the 3.10.1 release. Nothing on this page has yet run on a physical board.</p></div>
+
+<h2>How it was measured</h2>
+<ul>
+  <li>The same logging code that would run on a sensor node was compiled for each instruction set and run in QEMU 9.2.4.</li>
+  <li>QEMU ran in instruction-count mode, so every run counts exactly the same instructions. The figures do not vary between runs.</li>
+  <li>The RISC-V board reads its retired-instruction counter directly. The Cortex-M boards read a timer that a fixed calibration loop of two million instructions converts to instructions.</li>
+  <li>Per-reading figures are averages over the whole workload: 30,000 readings on the larger boards and 1,000 on the micro:bit. Boot recovery is one run, which is exact because the count does not vary.</li>
+</ul>
+
+<h2>Recording one reading</h2>
+<p>The common field case: three soil probes, one reading each per minute, values that change slowly. The logger chooses the smaller storage layout for each block of readings automatically.</p>
+<div class="scroll">
+<table class="ledger">
+  <thead>
+    <tr><th>Emulated board</th><th>Core</th><th>Stands for</th><th class="n">Instructions per reading</th><th class="n">Time at reference clock</th><th class="n">Flash bytes per reading</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>micro:bit (nRF51)</td><td>Cortex-M0</td><td>STM32L0, RP2040 class, 32 MHz</td><td class="n">3,743</td><td class="n">117 µs</td><td class="n">16.44*</td></tr>
+    <tr><td>MPS2 AN385</td><td>Cortex-M3</td><td>STM32F1 class, 72 MHz</td><td class="n">1,465</td><td class="n">20.4 µs</td><td class="n">5.77</td></tr>
+    <tr><td>MPS2 AN386</td><td>Cortex-M4</td><td>STM32F4, nRF52 class, 168 MHz</td><td class="n">1,483</td><td class="n">8.8 µs</td><td class="n">5.77</td></tr>
+    <tr><td>RISC-V virt</td><td>RV32IMAC</td><td>ESP32-C3 class, 160 MHz</td><td class="n">1,496</td><td class="n">9.4 µs</td><td class="n">5.77</td></tr>
+  </tbody>
+</table>
+</div>
+<p class="fine">* The micro:bit has 16 KiB of RAM, so its test gives the log only 4 KiB of flash. Blocks of readings are shorter there, and block headers weigh more per reading.</p>
+<p>At one reading a minute, 20 µs of work on a 72 MHz core is less than one millionth of each minute. The processor can sleep for the rest.</p>
+
+<h2>Reading back</h2>
+<p>The same soil log, read on the device. A scan reads every reading. A window query reads one sensor over the last tenth of the time range. Boot recovery is what the logger does after power returns: it finds the last complete block, here in 1 MiB of flash.</p>
+<div class="scroll">
+<table class="ledger">
+  <thead>
+    <tr><th>Emulated board</th><th class="n">Scan, per reading</th><th class="n">Window query, per reading found</th><th class="n">Boot recovery, 1 MiB</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Cortex-M3 at 72 MHz</td><td class="n">319 instructions · 4.4 µs</td><td class="n">2,691 · 37 µs</td><td class="n">284,080 · 3.9 ms</td></tr>
+    <tr><td>Cortex-M4 at 168 MHz</td><td class="n">317 · 1.9 µs</td><td class="n">2,682 · 16 µs</td><td class="n">284,120 · 1.7 ms</td></tr>
+    <tr><td>RV32IMAC at 160 MHz</td><td class="n">354 · 2.2 µs</td><td class="n">3,560 · 22 µs</td><td class="n">270,593 · 1.7 ms</td></tr>
+  </tbody>
+</table>
+</div>
+<p>A checksum over stored data costs 8 instructions per byte on Cortex-M3 and M4, and 10 on Cortex-M0 and RISC-V.</p>
+
+<h2>Flash used per reading</h2>
+<p>Flash wears out with writing, and writing costs energy. So the number of bytes written for each reading matters as much as processor time. There are two storage layouts. The plain layout stores each reading in full. The compact layout stores how each reading differs from the one before it. The automatic setting picks whichever is smaller for each block.</p>
+<div class="scroll">
+<table class="ledger">
+  <thead>
+    <tr><th>Workload</th><th class="n">Plain</th><th class="n">Compact</th><th class="n">Automatic</th><th class="n">Instructions per reading, plain → automatic (Cortex-M3)</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Soil: three probes, slow values</td><td class="n">9.61 B</td><td class="n">5.77 B</td><td class="n">5.77 B</td><td class="n">894 → 1,465</td></tr>
+    <tr><td>Noisy: 24 sensors, random values, late timestamps</td><td class="n">10.59 B</td><td class="n">12.24 B</td><td class="n">10.59 B</td><td class="n">1,192 → 1,891</td></tr>
+  </tbody>
+</table>
+</div>
+<p class="fine">Bytes include block headers. The same byte counts were measured on Cortex-M3, Cortex-M4, and RISC-V.</p>
+<p>On a soil log, the automatic setting writes 40% less flash than the plain layout. It costs about 570 more instructions per reading. On the noisy workload, the compact layout would have been larger than the plain one. That is why the choice is made block by block, and not once for the whole device.</p>
+
+<h2>What these figures do not include</h2>
+<ul>
+  <li><strong>Flash timing and energy.</strong> The emulator does not model the time or current needed to program and erase flash. The tests report bytes written and erases instead. Times and energy are added only from a board's datasheet, and none has been added yet.</li>
+  <li><strong>Real clock cycles.</strong> Time here is instructions divided by clock rate. A real core needs one or more cycles for each instruction, plus flash wait states. So each time is a lower bound.</li>
+  <li><strong>Caches and radio.</strong> Neither is modelled.</li>
+  <li><strong>Other boards.</strong> The Renode models of STM32F4 and STM32L0 boards are prepared, but were not run.</li>
+  <li><strong>Other databases.</strong> No other embedded store was run under the same emulator and workload. So there is no head-to-head comparison here, and none is implied.</li>
+</ul>
+<p>Measuring on physical boards, with flash timing and current, is the next step. When those numbers exist, they will be added to this page next to these.</p>
+<p><a href="{{ '/docs/compare.html' | relative_url }}">How AgriQL differs from other databases.</a></p>

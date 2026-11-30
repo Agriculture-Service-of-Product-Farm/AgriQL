@@ -1,7 +1,7 @@
 ---
 layout: docs
 title: Why AgriQL is important
-description: AgriQL matters because agricultural numbers that look the same are not the same quantity, and a season of measurements should stay in one file.
+description: AgriQL matters because agricultural numbers that look the same are not the same quantity, a season of measurements should stay in one file, and the record starts on a field device.
 crumb: Why it is important
 ---
 <h1>Why AgriQL is important</h1>
@@ -24,6 +24,17 @@ crumb: Why it is important
 
 <h2>The tools you already use stay outside the record</h2>
 <p>Excel, Python, and R are how many people study a season. AgriQL can write a table back out to CSV, TSV, JSON, or Excel, and the Python, R, and Arrow clients can take rows. They are not a second copy of the database. If the notebook is lost, the <code>.aqdb</code> file is still the record. The analysis tool is allowed to change. The archive should not have to.</p>
+
+<h2>The record starts in the field</h2>
+<p>The first copy of a soil reading is made by a small battery-powered chip in the field. It often has no network for hours, and its power can be cut at any moment. If the reading is lost there, nothing later can bring it back.</p>
+<p>A field-device logger is in development after 3.10.1, and it is not in that release. It writes readings straight into the chip's own flash memory, without a file system. It is built to survive a power cut in the middle of a write. The server reads the same format the device wrote, so a reading is not reshaped on its way in. On emulated Cortex-M3, Cortex-M4, and RISC-V boards, recording one soil reading takes about 1,500 instructions and under 6 bytes of flash. <a href="{{ '/docs/benchmarks.html' | relative_url }}">See the measurements and what they leave out.</a></p>
+
+<h2>A timestamp should say how sure it is</h2>
+<p>A field device's clock drifts. An ordinary crystal can gain or lose several seconds a day, and network time is not exact either. A reading stamped with the device's guess of the time looks exact, and it is not.</p>
+<p>The development logger keeps the device's own time and records each clock check with where it came from, such as satellite positioning, the network, or a person in the field. The real time of each reading is worked out afterwards, together with an error bound. A reading two hours from the last clock check honestly carries a wider error than one taken a minute after it.</p>
+
+<h2>Flag a doubtful reading, do not erase it</h2>
+<p>A stuck probe, a spike, a value outside what soil can hold, or a reading taken in frozen soil should not drive an irrigation decision. It should not disappear from the record either. In the development build, automatic checks run when readings are read, and each failed check sets a flag. The reading itself stays as it was recorded. When a threshold is changed later, the whole history is checked again, and nothing that was stored is rewritten.</p>
 
 <h2>Where it is the wrong tool</h2>
 <p>AgriQL is not important for a shop, an invoice ledger, or a general website. It does not read Parquet, and it does not read a spreadsheet that exists only online. Use it when the thing you need to trust is an agricultural measurement, and when mixing those measurements up would matter.</p>

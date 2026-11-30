@@ -1,7 +1,7 @@
 ---
 layout: docs
 title: How AgriQL differs from other databases
-description: How AgriQL differs from a spreadsheet and from a general-purpose database. Units are checked. A summary reads one table. Joins are not in this release.
+description: How AgriQL differs from a spreadsheet, a general-purpose database, an embedded database, and a time-series database. Units are checked, and the field-device logger writes raw flash.
 crumb: Compared
 ---
 <h1>How AgriQL differs</h1>
@@ -26,4 +26,23 @@ crumb: Compared
 </table>
 </div>
 <p class="fine">On a narrow screen, move the table sideways. The first column stays in place.</p>
+<h2>At the field device</h2>
+<p>The table below is about the sensor node itself: the small chip in the field that takes the reading. The AgriQL column describes the field-device logger in development after 3.10.1. It is not part of the 3.10.1 release.</p>
+<div class="scroll">
+<table class="ledger">
+  <thead>
+    <tr><th></th><th>Embedded SQL database (such as SQLite)</th><th>Time-series database</th><th>AgriQL field-device logger (in development)</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Where it runs</td><td>A device with a file system, or a storage layer written for it</td><td>A server or a gateway</td><td>The microcontroller itself, on its raw flash memory, with no file system</td></tr>
+    <tr><td>Size on a Cortex-M chip</td><td>Much larger than a small sensor chip usually allows</td><td>Does not run there</td><td>About 14 KiB of program, and 1 to 2 KiB of RAM including stack</td></tr>
+    <tr><td>Power lost mid-write</td><td>Handled through its journal and the file system</td><td>Handled on the server</td><td>Tested against simulated power cuts. After power returns, the log resumes from the last complete block.</td></tr>
+    <tr><td>Device and server</td><td>Usually two different formats</td><td>Data is reshaped when it arrives</td><td>The server reads the format the device wrote</td></tr>
+    <tr><td>The device's clock</td><td>Whatever time the device writes</td><td>Whatever time arrives with the reading</td><td>The device keeps its own time and records clock checks. The real time of each reading is worked out later, with a stated error.</td></tr>
+    <tr><td>A doubtful reading</td><td>You write the check</td><td>You write the check</td><td>Automatic checks flag it when it is read. The reading itself is kept as it was recorded.</td></tr>
+    <tr><td>Measured cost</td><td>Depends on the product</td><td>Depends on the product</td><td>About 1,500 instructions and under 6 bytes of flash per soil reading, on emulated Cortex-M3, Cortex-M4, and RISC-V boards. <a href="{{ '/docs/benchmarks.html' | relative_url }}">Benchmarks</a></td></tr>
+  </tbody>
+</table>
+</div>
+<p class="fine">The embedded database and time-series database columns describe each category in general, not one product's exact limits. No other store was benchmarked under the same conditions.</p>
 <p>Choose a general-purpose database when you need joins, many applications, or a format AgriQL does not read. Choose AgriQL when the risk is mixing up agricultural measurements, or losing the season across files that no longer agree.</p>

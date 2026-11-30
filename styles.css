@@ -166,6 +166,7 @@ h1 {
 }
 .ledger th { font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; }
 .docs, .docs-main, .scroll, .instrument, .plate { min-width: 0; max-width: 100%; }
+.ledger .n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .ledger th:first-child, .ledger td:first-child {
   position: sticky;
