@@ -1,0 +1,86 @@
+<figure class="hero-art" aria-label="Illustration: sensors in field plots send readings, each with its unit, into one season file. A length plus a length is accepted; a length plus a mass is refused.">
+<svg class="field-live" viewBox="0 0 640 540" role="img" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="hf-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#11291e"/>
+      <stop offset="1" stop-color="#0a1912"/>
+    </linearGradient>
+    <radialGradient id="hf-glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#9be27a" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#9be27a" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="hf-file" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f3efe4"/>
+      <stop offset="1" stop-color="#d9d2c0"/>
+    </linearGradient>
+    <pattern id="hf-rows" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(-18)">
+      <path d="M0 5h10" stroke="#ffffff" stroke-opacity="0.07" stroke-width="2"/>
+    </pattern>
+  </defs>
+  <rect width="640" height="540" rx="28" fill="url(#hf-bg)"/>
+  <g class="hf-grid" stroke="#ffffff" stroke-opacity="0.05">
+    <path d="M40 0v540M120 0v540M200 0v540M280 0v540M360 0v540M440 0v540M520 0v540M600 0v540"/>
+    <path d="M0 60h640M0 140h640M0 220h640M0 300h640M0 380h640M0 460h640"/>
+  </g>
+
+  <!-- field plots -->
+  <g class="hf-plots">
+    <rect class="plot p1" x="48"  y="62"  width="150" height="112" rx="10" fill="#2f7a34"/>
+    <rect class="plot p2" x="210" y="62"  width="150" height="112" rx="10" fill="#3f8f3c"/>
+    <rect class="plot p3" x="48"  y="186" width="150" height="112" rx="10" fill="#6aa84f"/>
+    <rect class="plot p4" x="210" y="186" width="150" height="112" rx="10" fill="#235f30"/>
+    <rect class="plot p5" x="48"  y="310" width="150" height="112" rx="10" fill="#8a6a32"/>
+    <rect class="plot p6" x="210" y="310" width="150" height="112" rx="10" fill="#4f9a45"/>
+    <rect x="48" y="62" width="312" height="360" rx="10" fill="url(#hf-rows)"/>
+  </g>
+
+  <!-- data paths -->
+  <g fill="none" stroke="#b7e39a" stroke-opacity="0.28" stroke-width="1.5" stroke-dasharray="4 6" class="hf-paths">
+    <path id="hf-a" d="M123 118 C 300 110, 420 180, 520 300"/>
+    <path id="hf-b" d="M285 242 C 380 250, 460 270, 520 312"/>
+    <path id="hf-c" d="M123 366 C 280 420, 420 380, 520 330"/>
+    <path id="hf-d" d="M285 118 C 400 120, 470 220, 522 296"/>
+  </g>
+
+  <!-- sensors -->
+  <g class="hf-sensors">
+    <g transform="translate(123 118)"><circle class="ring" r="9" fill="none" stroke="#b7e39a"/><circle r="6" fill="#e8f7dc"/></g>
+    <g transform="translate(285 242)"><circle class="ring r2" r="9" fill="none" stroke="#b7e39a"/><circle r="6" fill="#e8f7dc"/></g>
+    <g transform="translate(123 366)"><circle class="ring r3" r="9" fill="none" stroke="#b7e39a"/><circle r="6" fill="#e8f7dc"/></g>
+    <g transform="translate(285 118)"><circle class="ring r4" r="9" fill="none" stroke="#b7e39a"/><circle r="6" fill="#e8f7dc"/></g>
+  </g>
+
+  <!-- packets travelling along the paths -->
+  <g class="hf-packets">
+    <g><circle r="4.5" fill="#c9f2a8"/><animateMotion dur="4.2s" repeatCount="indefinite" rotate="auto"><mpath href="#hf-a"/></animateMotion></g>
+    <g><circle r="4.5" fill="#c9f2a8"/><animateMotion dur="3.4s" begin="0.9s" repeatCount="indefinite"><mpath href="#hf-b"/></animateMotion></g>
+    <g><circle r="4.5" fill="#f1d58a"/><animateMotion dur="4.8s" begin="1.6s" repeatCount="indefinite"><mpath href="#hf-c"/></animateMotion></g>
+    <g><circle r="4.5" fill="#c9f2a8"/><animateMotion dur="3.9s" begin="2.3s" repeatCount="indefinite"><mpath href="#hf-d"/></animateMotion></g>
+  </g>
+
+  <!-- unit tags -->
+  <g class="hf-tags" font-family="Source Sans 3, Segoe UI, sans-serif" font-size="13" font-weight="600">
+    <g class="tag t1" transform="translate(70 80)"><rect width="78" height="24" rx="12" fill="#0d1f17" fill-opacity="0.82"/><text x="39" y="16.5" text-anchor="middle" fill="#e8f7dc">25 mm rain</text></g>
+    <g class="tag t2" transform="translate(240 204)"><rect width="96" height="24" rx="12" fill="#0d1f17" fill-opacity="0.82"/><text x="48" y="16.5" text-anchor="middle" fill="#e8f7dc">0.31 m³/m³</text></g>
+    <g class="tag t3" transform="translate(68 328)"><rect width="84" height="24" rx="12" fill="#0d1f17" fill-opacity="0.82"/><text x="42" y="16.5" text-anchor="middle" fill="#f1d58a">25 kg N</text></g>
+    <g class="tag t4" transform="translate(240 80)"><rect width="78" height="24" rx="12" fill="#0d1f17" fill-opacity="0.82"/><text x="39" y="16.5" text-anchor="middle" fill="#e8f7dc">18.4 °C</text></g>
+  </g>
+
+  <!-- the season file -->
+  <g class="hf-file" transform="translate(470 250)">
+    <circle cx="60" cy="62" r="92" fill="url(#hf-glow)" class="file-glow"/>
+    <path d="M14 0h70l26 26v98a8 8 0 0 1-8 8H14a8 8 0 0 1-8-8V8a8 8 0 0 1 8-8z" fill="url(#hf-file)"/>
+    <path d="M84 0v18a8 8 0 0 0 8 8h18" fill="#c9c1ac"/>
+    <g stroke="#2f7a34" stroke-width="3" stroke-linecap="round" class="file-lines">
+      <path d="M22 50h56"/><path d="M22 64h70"/><path d="M22 78h44"/><path d="M22 92h62"/><path d="M22 106h36"/>
+    </g>
+    <text x="58" y="156" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="15" fill="#e8f7dc">season.aqdb</text>
+  </g>
+
+  <!-- the unit check -->
+  <g class="hf-check" font-family="Source Sans 3, Segoe UI, sans-serif" font-size="14" font-weight="600" transform="translate(408 452)">
+    <g class="ok"><rect width="196" height="40" rx="20" fill="#163a27" stroke="#6fbf54"/><text x="20" y="25.5" fill="#e8f7dc">mm + m</text><text x="178" y="25.5" text-anchor="end" fill="#9be27a">length ✓</text></g>
+    <g class="no"><rect width="196" height="40" rx="20" fill="#3a1c19" stroke="#e0806f"/><text x="20" y="25.5" fill="#f8ece8">mm + kg</text><text x="178" y="25.5" text-anchor="end" fill="#f3a596">refused ✕</text></g>
+  </g>
+</svg>
+</figure>

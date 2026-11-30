@@ -4,7 +4,7 @@ title: AgriQL — agriculture-native database language
 description: AgriQL is the agriculture-native database language from Agricultural Service of Product Farm. One file holds a season of measurements, and incompatible units are rejected.
 schema: true
 ---
-<section class="stage">
+<section class="stage hero">
   <div class="wrap stage-grid">
     <div>
       <p class="kicker">Agricultural Service of Product Farm</p>
@@ -15,7 +15,7 @@ schema: true
         <a class="btn ghost" href="{{ '/docs/' | relative_url }}">Install AgriQL 3.10.1</a>
       </div>
     </div>
-    <img class="stage-art" src="{{ '/assets/survey.svg' | relative_url }}" alt="An illustrated field divided into plots, with one plot marked and a small stack of records.">
+    {% include hero-field.html %}
   </div>
 </section>
 
@@ -37,6 +37,21 @@ schema: true
       <p>Excel, Python, and R can take a result. They do not become the record.</p>
     </article>
   </div>
+</section>
+
+<section class="wrap metrics" aria-label="Field-device logger, measured on emulated boards">
+  <div class="metrics-head">
+    <p class="kicker">Measured, not estimated</p>
+    <h2 class="section-title">The field-device logger on emulated boards.</h2>
+    <p class="fine">Development build after 3.10.1, run in QEMU. Not yet measured on a physical board.</p>
+  </div>
+  <div class="metric-grid">
+    <article class="metric"><strong><span data-count="1465">1,465</span></strong><span>instructions to record one soil reading on Cortex-M3</span></article>
+    <article class="metric"><strong><span data-count="5.77" data-decimals="2">5.77</span> B</strong><span>of flash written per soil reading</span></article>
+    <article class="metric"><strong><span data-count="40">40</span>%</strong><span>less flash than the plain layout on a soil log</span></article>
+    <article class="metric"><strong><span data-count="4">4</span></strong><span>instruction sets: Cortex-M0, M3, M4, and RISC-V</span></article>
+  </div>
+  <p><a class="link-arrow" href="{{ '/docs/benchmarks.html' | relative_url }}">See every figure and what it leaves out</a></p>
 </section>
 
 <section class="wrap explain">

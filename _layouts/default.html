@@ -6,7 +6,7 @@
   <title>{{ page.title }}</title>
   <meta name="description" content="{{ page.description }}">
   <meta name="robots" content="index, follow, max-image-preview:large">
-  <meta name="theme-color" content="#f6f4ef">
+  <meta name="theme-color" content="#0d1f17">
   <link rel="canonical" href="{{ page.url | absolute_url }}">
   <meta property="og:title" content="{{ page.title }}">
   <meta property="og:description" content="{{ page.description }}">
@@ -25,6 +25,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ '/styles.css' | relative_url }}">
+  <script>document.documentElement.classList.add("js");</script>
+  <script src="{{ '/assets/motion.js' | relative_url }}" defer></script>
   {% if page.schema %}
   <script type="application/ld+json">
   {
@@ -60,14 +62,18 @@
   {% endif %}
 </head>
 <body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="progress" aria-hidden="true"><span></span></div>
   <header class="site-header">
     <a class="brand" href="{{ '/' | relative_url }}" aria-label="AgriQL home">
       <img src="{{ '/agriql-logo.png' | relative_url }}" alt="AgriQL" width="1743" height="500">
     </a>
-    <nav class="site-nav" aria-label="Primary">
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="sr">Menu</span><i></i><i></i><i></i></button>
+    <nav class="site-nav" id="site-nav" aria-label="Primary">
       <a href="{{ '/' | relative_url }}">AgriQL</a>
       <a href="{{ '/docs/importance.html' | relative_url }}">Why it matters</a>
       <a href="{{ '/docs/compare.html' | relative_url }}">Compared</a>
+      <a href="{{ '/docs/benchmarks.html' | relative_url }}">Benchmarks</a>
       <a href="{{ '/docs/query.html' | relative_url }}">Queries</a>
       <a href="{{ '/study.html' | relative_url }}">Quantities</a>
       <a href="{{ '/topology.html' | relative_url }}">Map</a>
@@ -75,7 +81,9 @@
       <a href="{{ '/docs/' | relative_url }}">Install</a>
     </nav>
   </header>
+  <main id="main">
   {{ content }}
+  </main>
   <footer class="site-footer">
     <div class="wrap footer-grid">
       <div>
@@ -96,6 +104,7 @@
         <p><a href="{{ '/lab.html' | relative_url }}">Read a statement</a></p>
         <p><a href="{{ '/docs/importance.html' | relative_url }}">Why AgriQL is important</a></p>
         <p><a href="{{ '/docs/compare.html' | relative_url }}">Compared with other databases</a></p>
+        <p><a href="{{ '/docs/benchmarks.html' | relative_url }}">Benchmarks on emulated boards</a></p>
         <p><a href="{{ '/docs/query.html' | relative_url }}">Queries</a></p>
         <p><a href="{{ '/docs/limits.html' | relative_url }}">Limits of this release</a></p>
         <p><a href="{{ '/docs/clients.html' | relative_url }}">Python, R, and Arrow</a></p>
