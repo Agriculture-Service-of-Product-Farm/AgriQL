@@ -261,7 +261,7 @@ p code, li code { white-space: nowrap; }
     border-bottom: 1px solid var(--line);
   }
   .side-label { width: 100%; margin: 0.5rem 0 0; }
-  .footer-grid { grid-template-columns: 1.3fr 1fr 1fr; }
+  .footer-grid { grid-template-columns: 1fr 1fr; }
 }
 @media (min-width: 1100px) {
   .stage { padding-top: 3.4rem; }
@@ -272,7 +272,7 @@ p code, li code { white-space: nowrap; }
   .quantities { grid-template-columns: repeat(3, 1fr); }
   .docs { grid-template-columns: 14rem 1fr; align-items: start; }
   .docs-side { position: sticky; top: 5.4rem; }
-  .footer-grid { grid-template-columns: 1.4fr 1fr 1fr; }
+  .footer-grid { grid-template-columns: 1.4fr 1fr 1fr 1fr; }
 }
 .study { padding: 1.2rem 0 0.2rem; }
 .study-lead { margin-bottom: 1.1rem; }

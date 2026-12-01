@@ -1,0 +1,23 @@
+---
+layout: default
+---
+<div class="wrap docs">
+  <aside class="docs-side">
+    <p class="side-label">AgriQL Embedded</p>
+    <a href="{{ '/embedded/' | relative_url }}">Overview</a>
+    <a href="{{ '/embedded/boards.html' | relative_url }}">Boards and cost</a>
+    <p class="side-label">Install</p>
+    <a href="{{ '/embedded/arduino.html' | relative_url }}">Arduino IDE and CLI</a>
+    <a href="{{ '/embedded/platformio.html' | relative_url }}">PlatformIO</a>
+    <a href="{{ '/embedded/sdks.html' | relative_url }}">ESP-IDF, Pico SDK, Zephyr, STM32Cube, Rust</a>
+    <p class="side-label">Use</p>
+    <a href="{{ '/embedded/flash.html' | relative_url }}">Flash drivers</a>
+    <a href="{{ '/embedded/gateway.html' | relative_url }}">Data to the server</a>
+    <p class="side-label">AgriQL server</p>
+    <a href="{{ '/docs/' | relative_url }}">Server documentation</a>
+  </aside>
+  <article class="docs-main">
+    <p class="crumbs"><a href="{{ '/' | relative_url }}">AgriQL</a> · <a href="{{ '/embedded/' | relative_url }}">Embedded</a>{% if page.crumb %} · {{ page.crumb }}{% endif %}</p>
+    {{ content }}
+  </article>
+</div>

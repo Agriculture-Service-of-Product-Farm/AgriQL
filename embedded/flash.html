@@ -1,0 +1,51 @@
+---
+layout: embedded
+title: AgriQLEdge flash drivers for ESP32, STM32, RP2040, nRF52, SAMD and SPI NOR
+description: Write the three flash functions AgriQLEdge needs (read, program, erase) and choose the program unit and erase block for ESP32, STM32, RP2040, nRF52, SAMD21 and SPI NOR chips.
+crumb: Flash drivers
+---
+<h1>Flash drivers</h1>
+<p>AgriQLEdge does not know your board's flash. You give it a partition and three functions. Addresses are relative to the start of the partition, and each function returns 0 on success.</p>
+<pre>int rd(void *ctx, uint32_t addr, uint8_t *buf, uint32_t len);          // read
+int pr(void *ctx, uint32_t addr, const uint8_t *data, uint32_t len);   // program erased bytes
+int er(void *ctx, uint32_t block);                                     // erase one block
+
+agriql_flash_t flash = {
+  nullptr,      // ctx, passed back to the functions
+  1,            // program unit in bytes
+  4096,         // erase block in bytes (a power of two, at least 256)
+  64,           // erase blocks in the partition
+  rd, pr, er
+};
+logbook.begin(flash, 4, true);  // 4 erase blocks per segment</pre>
+<p><code>program</code> always receives an address and a length that are whole program units, over bytes that are erased. The library never asks to program a byte twice.</p>
+
+<h2>Geometry</h2>
+<table class="ledger">
+  <thead><tr><th>Chip</th><th>Program unit</th><th>Erase block</th></tr></thead>
+  <tbody>
+    <tr><td>ESP32-C3 / C6 / H2</td><td>1 (16 with flash encryption)</td><td>4096</td></tr>
+    <tr><td>STM32L4, G4, WB, G0</td><td>8</td><td>2048</td></tr>
+    <tr><td>STM32F4, F7</td><td>1</td><td>the sector size; use only the uniform 128 KB sectors (131072)</td></tr>
+    <tr><td>STM32H7</td><td>32</td><td>131072</td></tr>
+    <tr><td>STM32U5</td><td>16</td><td>8192</td></tr>
+    <tr><td>RP2040, RP2350</td><td>256</td><td>4096</td></tr>
+    <tr><td>nRF52, nRF53</td><td>4</td><td>4096</td></tr>
+    <tr><td>SAMD21</td><td>64 (row write)</td><td>256</td></tr>
+    <tr><td>SPI NOR (W25Q, MX25, IS25)</td><td>1</td><td>4096</td></tr>
+  </tbody>
+</table>
+
+<h2>Choosing the segment size</h2>
+<ul>
+  <li>A segment is the unit you forward to the gateway, and the unit lost when the log drops the oldest data.</li>
+  <li>The partition needs at least two segments. With 4 KB blocks and 4 blocks per segment, each segment holds 12 KB of readings (the first block holds the segment header).</li>
+  <li>Each frame of 16 readings has a 60-byte header, so the log uses about 3.7 times the bytes of the raw readings.</li>
+</ul>
+
+<h2>Examples in the library</h2>
+<ul>
+  <li><code>Esp32Partition</code> uses <code>esp_partition_read</code>, <code>esp_partition_write</code> and <code>esp_partition_erase_range</code>.</li>
+  <li><code>Stm32InternalFlash</code> uses the STM32 HAL flash functions on an STM32L4.</li>
+  <li><code>AgriQLRamFlash</code> in <code>AgriQLEdge.h</code> keeps the rules of NOR flash in RAM. It is useful for trying the library and for tests.</li>
+</ul>

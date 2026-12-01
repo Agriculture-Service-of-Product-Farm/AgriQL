@@ -1,0 +1,40 @@
+---
+layout: embedded
+title: AgriQLEdge boards, flash and RAM cost
+description: Which microcontroller boards AgriQLEdge supports (Cortex-M0+, M3, M4, M7, M33, ESP32-C3/C6/H2, RP2040, RP2350), what was compiled, and the flash and RAM it costs.
+crumb: Boards and cost
+---
+<h1>Boards and cost</h1>
+<p>AgriQLEdge needs a 32-bit processor and flash the program can write while it runs. The library ships one precompiled core per processor family.</p>
+
+<h2>Supported processors</h2>
+<table class="ledger">
+  <thead><tr><th>Processor</th><th>Boards</th><th>Checked</th></tr></thead>
+  <tbody>
+    <tr><td>Cortex-M0+</td><td>Arduino Zero, MKR family, Nano 33 IoT, Nano RP2040 Connect, Raspberry Pi Pico (RP2040), STM32G0/L0</td><td>Compiled and linked with the Arduino SAMD, Mbed Nano and Pico packages</td></tr>
+    <tr><td>Cortex-M4F</td><td>UNO R4 Minima and WiFi, Nano 33 BLE, STM32F4/L4/G4, SAMD51</td><td>Compiled and linked with the UNO R4 and Mbed Nano packages</td></tr>
+    <tr><td>Cortex-M33</td><td>Raspberry Pi Pico 2 (RP2350), Portenta C33, STM32U5/L5/H5, nRF5340</td><td>Compiled and linked with the Pico package</td></tr>
+    <tr><td>RISC-V</td><td>ESP32-C3, ESP32-C5, ESP32-C6, ESP32-H2, ESP32-P4, Pico 2 in RISC-V mode (also ESP32-C2 and C61)</td><td>Compiled and linked with the esp32 4.0 and Pico packages (C2 and C61 not compiled)</td></tr>
+    <tr><td>Cortex-M3, Cortex-M7</td><td>Arduino Due, STM32F1 Blue Pill, Portenta H7, GIGA R1, Teensy 4</td><td>Core built and linked into a test firmware; not compiled with their Arduino packages</td></tr>
+  </tbody>
+</table>
+<p>None of these have been run on real hardware by this project yet. A compiled and linked sketch shows that the library fits the board's toolchain and ABI. It does not show that a particular board's flash driver is correct.</p>
+
+<h2>Not supported</h2>
+<ul>
+  <li><strong>AVR</strong> (UNO R3, Mega 2560, Nano classic, Leonardo): 2 to 8 KB of RAM, and no flash the sketch can write while running. The build stops with a message that says so.</li>
+  <li><strong>Xtensa ESP32, ESP32-S2, ESP32-S3</strong> (including the Arduino Nano ESP32): not precompiled yet. They need Espressif's own Rust toolchain. The build stops with a message that says so.</li>
+</ul>
+
+<h2>Cost</h2>
+<table class="ledger">
+  <caption>Size of a test firmware that calls every function, built with size optimisation.</caption>
+  <thead><tr><th></th><th>Cortex-M0+</th><th>Cortex-M4F</th><th>RISC-V (ESP32-C3)</th></tr></thead>
+  <tbody>
+    <tr><td>Flash</td><td>14.0 KB</td><td>13.7 KB</td><td>13.8 KB</td></tr>
+    <tr><td>RAM for the log, 16 readings per frame</td><td>664 bytes</td><td>664 bytes</td><td>664 bytes</td></tr>
+    <tr><td>RAM for the log, 32 readings per frame</td><td>1,176 bytes</td><td>1,176 bytes</td><td>1,176 bytes</td></tr>
+  </tbody>
+</table>
+<p>RAM is 32 bytes per buffered reading plus 152 bytes, and about 0.5 KB of stack while flushing or scanning. Up to one frame of readings (16 by default) can be lost at a power cut; call <code>flush()</code> before deep sleep to lose none.</p>
+<p>Speed on emulated boards is on the <a href="{{ '/docs/benchmarks.html' | relative_url }}">benchmarks page</a>.</p>

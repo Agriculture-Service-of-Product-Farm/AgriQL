@@ -1,0 +1,34 @@
+---
+layout: embedded
+title: Get AgriQLEdge readings to the AgriQL server
+description: Forward sealed segments from a field device over LoRaWAN, NB-IoT, Wi-Fi or serial, or read the flash chip, and store the readings on an AgriQL gateway with RECORD READINGS.
+crumb: Data to the server
+---
+<h1>Data to the server</h1>
+<p>A field device keeps readings until a gateway has them. There are two ways to move them.</p>
+
+<h2>Forward over a link</h2>
+<p>This suits LoRaWAN, NB-IoT, satellite IoT, BLE, Wi-Fi and serial. On the device:</p>
+<pre>uint64_t seg;
+while (logbook.oldestSealed(seg)) {
+  logbook.readSegment(seg, sendReading, nullptr);  // your radio code sends each reading
+  if (!gatewayConfirmed()) break;                  // keep it until the gateway says it has it
+  logbook.release(seg);
+}</pre>
+<p>On the gateway, store what arrives with SQL:</p>
+<pre>RECORD READINGS (7, '2026-11-27T12:00:00Z', 3005), (7, '2026-11-27T12:01:00Z', 3011, 1, SUSPECT);</pre>
+<p>The fields are sensor, time, raw value, and optionally a sequence number and a quality flag. The sequence number lets the server recognise a reading that was sent twice.</p>
+<p>Then calibrate and query:</p>
+<pre>REGISTER SENSOR 7 NAME soil_moisture_a UNIT M3_PER_M3 LOCATION 'farm1/plot3';
+RECALIBRATE SENSOR 7 FROM '2026-11-27T12:00' SCALE 0.0001 OFFSET 0.002;
+SCAN READINGS SENSOR 7 EVERY 1 H AGGREGATE AVG;</pre>
+
+<h2>Read the chip</h2>
+<p>Read the partition out over SWD or JTAG, or move a removable SPI flash chip to the gateway. The server reads the device's format directly, without conversion. On a Linux gateway with SPI NOR flash wired to it, the server can open <code>/dev/mtdN</code> directly.</p>
+<div class="note"><p>Opening a raw flash image is part of the AgriQL server's Rust API in 3.10.1. The <code>agriql</code> command does not have a command for it yet, so forwarding over a link is the simpler route today.</p></div>
+
+<h2>Time</h2>
+<p>A microcontroller's crystal drifts by up to several seconds a day. Stamp each reading with <code>millis()</code> and, whenever GNSS, NTP, the network or an RTC gives real time, record a clock anchor:</p>
+<pre>// at millis() == tick, UTC was utcMs, +/- 50 ms, learned from GNSS
+logbook.anchor(0, (int64_t)millis(), utcMs, 50, AGRIQL_EDGE_CLOCK_GNSS);</pre>
+<p>The server converts the ticks to UTC and keeps the error bound with each reading.</p>

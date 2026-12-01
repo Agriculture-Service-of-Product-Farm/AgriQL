@@ -1,0 +1,65 @@
+---
+layout: embedded
+title: Install AgriQLEdge in the Arduino IDE or arduino-cli
+description: Install the AgriQLEdge library from the Arduino Library Manager, a ZIP release, or arduino-cli, and compile the first example for an UNO R4, Nano 33, MKR, Pico or ESP32-C3.
+crumb: Arduino
+---
+<h1>Install in the Arduino IDE or arduino-cli</h1>
+<p>AgriQLEdge is an ordinary Arduino library. It ships a precompiled core for each processor family, and the Arduino builder picks the one that matches the board you select. You do not need Rust or any other tool.</p>
+
+<h2>1. Install the board package</h2>
+<p>In <strong>Tools &gt; Board &gt; Boards Manager</strong>, install the package for your board, if it is not there already:</p>
+<table class="ledger">
+  <thead><tr><th>Board</th><th>Boards Manager package</th></tr></thead>
+  <tbody>
+    <tr><td>UNO R4 Minima, UNO R4 WiFi</td><td>Arduino UNO R4 Boards</td></tr>
+    <tr><td>Nano 33 BLE, Nano RP2040 Connect</td><td>Arduino Mbed OS Nano Boards</td></tr>
+    <tr><td>MKR WiFi 1010, MKR WAN 1310, Zero, Nano 33 IoT</td><td>Arduino SAMD Boards</td></tr>
+    <tr><td>Raspberry Pi Pico, Pico W, Pico 2</td><td>Raspberry Pi Pico/RP2040/RP2350 (Earle Philhower)</td></tr>
+    <tr><td>ESP32-C3, ESP32-C5, ESP32-C6, ESP32-H2, ESP32-P4</td><td>esp32 (Espressif)</td></tr>
+  </tbody>
+</table>
+<p>The Pico and ESP32 packages need an extra Boards Manager URL in <strong>File &gt; Preferences</strong>:</p>
+<pre>https://github.com/earlephilhower/arduino-pico/releases/download/global/package_rp2040_index.json
+https://espressif.github.io/arduino-esp32/package_esp32_index.json</pre>
+
+<h2>2. Install the library</h2>
+<h3>Arduino IDE 2: Library Manager</h3>
+<p>Open <strong>Sketch &gt; Include Library &gt; Manage Libraries</strong>, search for <code>AgriQLEdge</code>, and click <strong>Install</strong>.</p>
+<div class="note"><p>The Library Manager listing is requested and appears after Arduino's registry accepts it. Until then, use the ZIP below. It is the same library.</p></div>
+
+<h3>Arduino IDE: ZIP file</h3>
+<ol>
+  <li>Download <code>AgriQLEdge-3.10.1.zip</code> from the <a href="https://github.com/Agriculture-Service-of-Product-Farm/AgriQLEdge/releases/latest">latest release</a>.</li>
+  <li>Choose <strong>Sketch &gt; Include Library &gt; Add .ZIP Library</strong> and select the file.</li>
+</ol>
+
+<h3>arduino-cli</h3>
+<pre>arduino-cli lib install AgriQLEdge</pre>
+<p>Before the listing appears, install from the repository instead:</p>
+<pre>arduino-cli config set library.enable_unsafe_install true
+arduino-cli lib install --git-url https://github.com/Agriculture-Service-of-Product-Farm/AgriQLEdge.git</pre>
+
+<h2>3. Compile the first example</h2>
+<p>Open <strong>File &gt; Examples &gt; AgriQLEdge &gt; RamFlashDemo</strong>, select your board, and click <strong>Verify</strong>. With arduino-cli:</p>
+<pre>arduino-cli compile --fqbn arduino:renesas_uno:unor4wifi ~/Arduino/libraries/AgriQLEdge/examples/RamFlashDemo</pre>
+<p>Upload it and open the Serial Monitor at 115200 baud. It reads <code>A0</code> every second and prints how many readings the last hour holds. The demo keeps the log in RAM, so it starts empty after a reset.</p>
+
+<h2>4. Keep readings across resets</h2>
+<p>Use a real flash driver. The library has two:</p>
+<ul>
+  <li><strong>Esp32Partition</strong>: an ESP32 data partition named <code>agriql</code>. Add <code>agriql, data, 0x99, , 256K,</code> to a custom <code>partitions.csv</code>.</li>
+  <li><strong>Stm32InternalFlash</strong>: the top of STM32L4 internal flash (STM32duino).</li>
+</ul>
+<p>Any other board needs three short functions. See <a href="{{ '/embedded/flash.html' | relative_url }}">flash drivers</a>.</p>
+
+<h2>If it does not compile</h2>
+<table class="ledger">
+  <thead><tr><th>Message</th><th>Cause</th></tr></thead>
+  <tbody>
+    <tr><td><code>AgriQLEdge does not support AVR boards</code></td><td>An UNO R3, Mega or Nano classic is selected. Choose a 32-bit board.</td></tr>
+    <tr><td><code>AgriQLEdge is not precompiled for the Xtensa ESP32</code></td><td>A classic ESP32, ESP32-S2 or ESP32-S3 is selected. Use an ESP32-C3, C5, C6, H2 or P4.</td></tr>
+    <tr><td><code>undefined reference to agriql_edge_mount</code></td><td>A third-party board package whose processor has no precompiled core. Open an issue with the board name.</td></tr>
+    <tr><td><code>uses VFP register arguments</code></td><td>A float-ABI mismatch in a third-party board package. Open an issue with the board name.</td></tr>
+  </tbody>
+</table>

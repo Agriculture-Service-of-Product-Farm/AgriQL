@@ -1,0 +1,30 @@
+---
+layout: embedded
+title: Use AgriQLEdge with PlatformIO
+description: Add AgriQLEdge to a PlatformIO project for Raspberry Pi Pico, Nano 33 BLE, ESP32-C3 and STM32 boards. A build script links the precompiled core that matches the board.
+crumb: PlatformIO
+---
+<h1>Use AgriQLEdge with PlatformIO</h1>
+<p>Add the library to <code>lib_deps</code>. A small build script in the library reads the board's processor and float ABI and links the matching precompiled core.</p>
+<pre>[env:pico]
+platform = raspberrypi
+board = pico
+framework = arduino
+lib_deps = https://github.com/Agriculture-Service-of-Product-Farm/AgriQLEdge.git#v3.10.1</pre>
+<p>Build as usual:</p>
+<pre>pio run</pre>
+<p>The build prints the core it chose, for example <code>AgriQLEdge: linking precompiled core src/cortex-m0plus</code>.</p>
+
+<h2>Other boards</h2>
+<table class="ledger">
+  <thead><tr><th>Board</th><th><code>platform</code></th><th><code>board</code></th></tr></thead>
+  <tbody>
+    <tr><td>Raspberry Pi Pico</td><td>raspberrypi</td><td>pico</td></tr>
+    <tr><td>Arduino Nano 33 BLE</td><td>nordicnrf52</td><td>nano33ble</td></tr>
+    <tr><td>ESP32-C3 DevKitM-1</td><td>espressif32</td><td>esp32-c3-devkitm-1</td></tr>
+    <tr><td>STM32 Black Pill (F411)</td><td>ststm32</td><td>blackpill_f411ce</td></tr>
+    <tr><td>Arduino MKR WiFi 1010</td><td>atmelsam</td><td>mkrwifi1010</td></tr>
+  </tbody>
+</table>
+<p>The first three were built with PlatformIO for this guide. For a board with no matching core, the build stops and names the processor it found.</p>
+<div class="note"><p>Use the Arduino framework. The PlatformIO registry entry (<code>lib_deps = AgriQLEdge</code>) appears once the library is published there; the Git URL above works now.</p></div>

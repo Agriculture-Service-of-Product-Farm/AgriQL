@@ -1,0 +1,56 @@
+---
+layout: embedded
+title: AgriQLEdge with ESP-IDF, Pico SDK, Zephyr, STM32Cube and Rust
+description: Use the AgriQLEdge C library without Arduino. An ESP-IDF component, Pico SDK and Zephyr flash drivers, STM32Cube, and the no_std Rust crate.
+crumb: Other SDKs
+---
+<h1>ESP-IDF, Pico SDK, Zephyr, STM32Cube and Rust</h1>
+<p>The core of AgriQLEdge is a plain C library: one header, <code>agriql_edge.h</code>, and one static library per processor. Everything on this page comes from the same <a href="https://github.com/Agriculture-Service-of-Product-Farm/AgriQLEdge/releases/latest">release</a> as the Arduino library.</p>
+
+<h2>Which library to link</h2>
+<table class="ledger">
+  <thead><tr><th>Processor</th><th>Folder in the release</th></tr></thead>
+  <tbody>
+    <tr><td>Cortex-M0, M0+ (RP2040, SAMD21, STM32G0/L0)</td><td><code>src/cortex-m0plus</code></td></tr>
+    <tr><td>Cortex-M3 (STM32F1, SAM3X)</td><td><code>src/cortex-m3</code></td></tr>
+    <tr><td>Cortex-M4, M4F (any float ABI)</td><td><code>src/cortex-m4</code></td></tr>
+    <tr><td>Cortex-M7 (any float ABI)</td><td><code>src/cortex-m7</code></td></tr>
+    <tr><td>Cortex-M33 (any float ABI; RP2350 Arm, STM32U5, nRF5340)</td><td><code>src/cortex-m33</code></td></tr>
+    <tr><td>ESP32-C3, ESP32-C2</td><td><code>src/esp32c3</code>, <code>src/esp32c2</code></td></tr>
+    <tr><td>ESP32-C5, C6, C61, H2, RP2350 RISC-V</td><td><code>src/esp32c5</code>, <code>src/esp32c6</code>, <code>src/esp32c61</code>, <code>src/esp32h2</code>, <code>src/rv32imac</code></td></tr>
+    <tr><td>ESP32-P4 (single-float ABI)</td><td><code>src/esp32p4</code></td></tr>
+  </tbody>
+</table>
+<p>The Cortex-M4, M7 and M33 libraries pass no floating-point values across the API, so they link with soft, softfp and hard float firmware alike.</p>
+
+<h2>ESP-IDF</h2>
+<ol>
+  <li>Copy <code>extras/esp-idf/agriql_edge</code> into your project's <code>components/</code> folder.</li>
+  <li>Add a data partition to <code>partitions.csv</code>: <code>agriql, data, 0x99, , 256K,</code></li>
+  <li>Get a driver and mount the log:</li>
+</ol>
+<pre>#include "agriql_esp.h"
+
+static agriql_edge_t log_;
+
+void app_main(void) {
+  agriql_flash_t flash;
+  if (agriql_esp_flash(&amp;flash, "agriql") != AGRIQL_OK) return;
+  agriql_edge_mount(&amp;log_, &amp;flash, 4, 1);
+  agriql_edge_append(&amp;log_, 7, 0, 0, 3005, 0);
+}</pre>
+<p>The component carries the ESP32-C2, C3, C5, C6, C61, H2 and P4 libraries. The Xtensa ESP32, S2 and S3 are not precompiled yet.</p>
+
+<h2>Raspberry Pi Pico SDK</h2>
+<p>Add <code>extras/pico/agriql_pico_flash.c</code> to your target and link the library for your chip: <code>src/cortex-m0plus</code> for RP2040, <code>src/cortex-m33</code> for RP2350. The driver uses the top 256 KB of the QSPI flash and turns interrupts off while flash is busy. With both cores running, define <code>AGRIQL_PICO_MULTICORE</code>.</p>
+
+<h2>Zephyr</h2>
+<p>Add <code>extras/zephyr/agriql_zephyr_flash.c</code> and a fixed partition labelled <code>agriql</code> in the device tree. Enable <code>CONFIG_FLASH</code>, <code>CONFIG_FLASH_MAP</code> and <code>CONFIG_FLASH_PAGE_LAYOUT</code>.</p>
+
+<h2>STM32Cube</h2>
+<p>The <code>rd</code>, <code>pr</code> and <code>er</code> functions in the <code>Stm32InternalFlash</code> example use only the STM32 HAL, so they work unchanged in an STM32Cube project. Link the library for your core.</p>
+
+<h2>Rust</h2>
+<p>AgriQLEdge is written in Rust as a <code>no_std</code> crate with no heap and no dependencies. With any HAL that implements <code>embedded-storage</code> (embassy, esp-hal, rp2040-hal, stm32 HALs, nrf-hal), the crate's <code>embedded-storage</code> feature adapts the HAL's flash directly. The crate is not published on crates.io yet.</p>
+
+<div class="note"><p>The ESP-IDF, Pico SDK and Zephyr drivers follow each SDK's documented flash API, but they are not compiled in the library's CI. The Arduino examples are.</p></div>

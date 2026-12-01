@@ -1,0 +1,69 @@
+---
+layout: embedded
+title: AgriQL Embedded, the sensor log for microcontrollers
+description: AgriQLEdge logs soil, water and weather readings to raw flash on Arduino, ESP32, Raspberry Pi Pico and STM32 boards, survives power cuts, and writes the format the AgriQL server reads.
+crumb: Overview
+---
+<h1>AgriQL Embedded</h1>
+<p class="lede">AgriQLEdge is the part of AgriQL that runs on the field device. It keeps sensor readings on the board's flash memory until a gateway collects them, and it writes them in the same format the AgriQL server reads.</p>
+
+<div class="note"><p><strong>Two builds, one format.</strong> A microcontroller runs <strong>AgriQLEdge</strong>: the sensor log only, with no SQL. A Raspberry Pi or other Linux gateway runs the full <a href="{{ '/docs/' | relative_url }}">AgriQL server</a>. Both read and write the same flash format, so data moves between them without conversion.</p></div>
+
+<h2>What it does on the board</h2>
+<ul>
+  <li><strong>Survives power cuts.</strong> Readings are written in checksummed frames, and no byte of flash is programmed twice. A frame torn by a power cut is detected and skipped the next time the log mounts.</li>
+  <li><strong>Looks after the flash.</strong> Erases rotate across the partition. When it is full, the log either refuses new readings or drops the oldest segment, as you choose.</li>
+  <li><strong>Forwards whole segments.</strong> Send the oldest complete segment over LoRaWAN, NB-IoT, Wi-Fi or serial, then release it when the gateway confirms it.</li>
+  <li><strong>Keeps honest time.</strong> Stamp readings with the board's millisecond counter and record a clock anchor whenever GNSS, NTP or an RTC gives real time. The server converts ticks to UTC with an error bound for each reading.</li>
+  <li><strong>Marks quality.</strong> Each reading carries flags: missing, out of range, late, suspect, uncalibrated.</li>
+  <li><strong>Small.</strong> About 14 KB of flash and 664 bytes of RAM. No heap, no RTOS, no other libraries.</li>
+</ul>
+
+<h2>Install</h2>
+<div class="doc-cards">
+  <a class="doc-card" href="{{ '/embedded/arduino.html' | relative_url }}"><strong>Arduino IDE and CLI</strong><span>Library Manager, ZIP, or arduino-cli.</span></a>
+  <a class="doc-card" href="{{ '/embedded/platformio.html' | relative_url }}"><strong>PlatformIO</strong><span>One line in platformio.ini.</span></a>
+  <a class="doc-card" href="{{ '/embedded/sdks.html' | relative_url }}"><strong>Other SDKs</strong><span>ESP-IDF, Pico SDK, Zephyr, STM32Cube, and Rust.</span></a>
+  <a class="doc-card" href="{{ '/embedded/boards.html' | relative_url }}"><strong>Boards and cost</strong><span>Which boards work, and what it costs in flash and RAM.</span></a>
+  <a class="doc-card" href="{{ '/embedded/flash.html' | relative_url }}"><strong>Flash drivers</strong><span>Three functions per board: read, program, erase.</span></a>
+  <a class="doc-card" href="{{ '/embedded/gateway.html' | relative_url }}"><strong>Data to the server</strong><span>Forward segments, or read the chip.</span></a>
+</div>
+
+<h2>A first sketch</h2>
+<pre>#include &lt;AgriQLEdge.h&gt;
+
+AgriQLRamFlash&lt;1024, 8&gt; ram;   // 8 KB of RAM with flash rules: try it on any board
+AgriQLEdge logbook;
+
+void setup() {
+  agriql_flash_t flash = ram.driver();
+  logbook.begin(flash, 2, true);     // 2 erase blocks per segment, drop oldest when full
+}
+
+void loop() {
+  logbook.record(7, (int64_t)millis(), analogRead(A0));   // sensor 7: soil moisture
+  delay(1000);
+}</pre>
+<p>Replace the RAM driver with a real flash driver to keep the readings across resets. See <a href="{{ '/embedded/flash.html' | relative_url }}">flash drivers</a>.</p>
+
+<h2>What it is not</h2>
+<ul>
+  <li>It does not run SQL on the board. Queries run on the server.</li>
+  <li>It does not work on AVR boards (UNO R3, Mega, Nano classic). They have too little RAM and no flash the sketch can write while running.</li>
+  <li>It is not yet precompiled for the Xtensa ESP32, ESP32-S2 and ESP32-S3. The RISC-V ESP32s work: C3, C5, C6, H2 and P4.</li>
+  <li>The examples have been compiled for each board family listed on the <a href="{{ '/embedded/boards.html' | relative_url }}">boards page</a>. They have not been run on real hardware by this project yet.</li>
+</ul>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareSourceCode",
+  "name": "AgriQLEdge",
+  "description": "Power-cut-safe sensor reading log on raw flash for Arduino, ESP32, Raspberry Pi Pico and STM32 boards, readable by the AgriQL server.",
+  "codeRepository": "https://github.com/Agriculture-Service-of-Product-Farm/AgriQLEdge",
+  "programmingLanguage": ["C++", "C", "Rust"],
+  "runtimePlatform": "Arduino",
+  "license": "https://www.apache.org/licenses/LICENSE-2.0",
+  "version": "3.10.1",
+  "author": { "@type": "Organization", "name": "Agricultural Service of Product Farm" }
+}
+</script>

@@ -74,6 +74,7 @@
       <a href="{{ '/docs/importance.html' | relative_url }}">Why it matters</a>
       <a href="{{ '/docs/compare.html' | relative_url }}">Compared</a>
       <a href="{{ '/docs/benchmarks.html' | relative_url }}">Benchmarks</a>
+      <a href="{{ '/embedded/' | relative_url }}">Embedded</a>
       <a href="{{ '/docs/query.html' | relative_url }}">Queries</a>
       <a href="{{ '/study.html' | relative_url }}">Quantities</a>
       <a href="{{ '/topology.html' | relative_url }}">Map</a>
@@ -98,6 +99,14 @@
         <p><a href="{{ '/docs/install/server.html' | relative_url }}">Server</a></p>
       </div>
       <div>
+        <strong>Embedded</strong>
+        <p><a href="{{ '/embedded/' | relative_url }}">AgriQL on microcontrollers</a></p>
+        <p><a href="{{ '/embedded/arduino.html' | relative_url }}">Arduino IDE and CLI</a></p>
+        <p><a href="{{ '/embedded/platformio.html' | relative_url }}">PlatformIO</a></p>
+        <p><a href="{{ '/embedded/sdks.html' | relative_url }}">ESP-IDF, Pico SDK, Zephyr</a></p>
+        <p><a href="{{ '/embedded/boards.html' | relative_url }}">Boards and cost</a></p>
+      </div>
+      <div>
         <strong>Documentation</strong>
         <p><a href="{{ '/study.html' | relative_url }}">AgriQL does not predict yield</a></p>
         <p><a href="{{ '/topology.html' | relative_url }}">How this release is arranged</a></p>
@@ -120,6 +129,10 @@
       document.querySelectorAll(".site-nav a, .docs-side a").forEach(function (a) {
         if (a.pathname.replace(/\/index\.html$/, "/") === path) a.setAttribute("aria-current", "page");
       });
+      if (/\/embedded\//.test(path)) {
+        var e = document.querySelector('.site-nav a[href$="/embedded/"]');
+        if (e) e.setAttribute("aria-current", "page");
+      }
     })();
   </script>
 </body>
